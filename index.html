@@ -43,18 +43,18 @@
   #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
   .moon{
     position:fixed;top:20px;right:min(54px,6vw);width:min(178px,27vw);height:auto;z-index:0;
-    pointer-events:none;filter:drop-shadow(0 0 34px rgba(233,216,180,.38));
+    pointer-events:none;filter:drop-shadow(0 0 18px rgba(233,216,180,.35));
   }
   .fog{
     position:fixed;left:-20%;right:-20%;bottom:-60px;height:220px;z-index:1;pointer-events:none;
     background:radial-gradient(ellipse at 30% 70%,rgba(220,210,200,.14),transparent 60%),radial-gradient(ellipse at 75% 60%,rgba(220,210,200,.11),transparent 60%);
-    filter:blur(6px);animation:drift 16s ease-in-out infinite alternate;
+    animation:drift 16s ease-in-out infinite alternate;
   }
   @keyframes drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
 
   /* ---------- real candle image (assets/candles.png) ---------- */
   .candles-img{position:absolute;bottom:150px;width:min(220px,31vw);z-index:3;pointer-events:none;
-    filter:drop-shadow(0 12px 24px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(255,140,40,.25))}
+    filter:drop-shadow(0 8px 16px rgba(0,0,0,.6))}
   .candles-img.left{left:min(44px,4vw)}
   .candles-img.right{right:min(44px,4vw);transform:scaleX(-1)}
   @media(max-width:560px){.candles-img{width:98px;bottom:30px}.candles-img.left{left:2px}.candles-img.right{right:2px}.moon{width:66px;top:10px}}
@@ -211,7 +211,7 @@
   .env-layer img{position:absolute;width:119.8%;max-width:none;height:auto;left:-9.9%;top:-78.5%}
   .env-body-img{z-index:3;clip-path:polygon(0 0,0 100%,100% 100%,100% 0,50% 68%)}
   .env-flap-img{z-index:4;clip-path:polygon(0 0,100% 0,50% 68%);transform-origin:top center;will-change:transform;
-    transition:transform .9s cubic-bezier(.55,.06,.35,1)}
+    transition:transform .9s cubic-bezier(.22,.9,.32,1)}
   .scene.open .env-flap-img{transform:rotateX(176deg)}
   /* CAMERA move only: flap opens, then the camera pushes in toward the
      letter inside the envelope. The paper itself never moves, scales or
@@ -220,11 +220,11 @@
     0%{transform:scale(1)}
     100%{transform:scale(1.75)}
   }
-  .scene.open .env-real{animation:cameraZoom 1.1s cubic-bezier(.55,.06,.35,1) .45s both}
+  .scene.open .env-real{animation:cameraZoom 1.1s cubic-bezier(.22,.9,.32,1) .45s both}
 
   /* spinning vinyl (assets/vinyl.png) — spins while the song plays */
   #vinyl{position:fixed;right:8px;bottom:8px;width:150px;height:150px;z-index:10;cursor:pointer;
-    filter:drop-shadow(0 12px 24px rgba(0,0,0,.65));
+    will-change:transform;
     animation:spin 7s linear infinite;animation-play-state:paused}
   #vinyl.playing{animation-play-state:running}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -389,7 +389,7 @@
 <!-- ============ STAGE 2 : LETTER ============ -->
 <main id="letter-wrap">
   <figure class="polaroid ph1" style="--tilt:-2.5deg">
-    <img src="assets/rahma1.jpeg" alt="Rahma">
+    <img src="assets/rahma1.jpeg" alt="Rahma" loading="lazy" decoding="async">
     <figcaption>your beautiful little cheeks</figcaption>
   </figure>
 
@@ -431,17 +431,17 @@
   </article>
 
   <figure class="polaroid ph2" style="--tilt:2deg">
-    <img src="assets/rahma2.jpeg" alt="Rahma">
+    <img src="assets/rahma2.jpeg" alt="Rahma" loading="lazy" decoding="async">
     <figcaption>you brought back my smile</figcaption>
   </figure>
 
   <figure class="polaroid ph3" style="--tilt:-1.5deg">
-    <img src="assets/rahma3.jpeg" alt="Rahma, little">
+    <img src="assets/rahma3.jpeg" alt="Rahma, little" loading="lazy" decoding="async">
     <figcaption>the little girl you were</figcaption>
   </figure>
 
   <figure class="polaroid ph4" style="--tilt:1.8deg">
-    <img src="assets/rahma4.jpeg" alt="Rahma">
+    <img src="assets/rahma4.jpeg" alt="Rahma" loading="lazy" decoding="async">
     <figcaption>silly little memories, together</figcaption>
   </figure>
 </main>
@@ -460,21 +460,32 @@ const START_AT = 10;              /* seconds */
 const musicBtn = document.getElementById('vinyl');   /* the record itself is the music button */
 let player = null, ytReady = false, userPaused = false, fallbackStarted = false, unlocked = false;
 
-/* mp3 fallback, only used if YouTube cannot load */
+/* PRIMARY SOURCE: the mp3 file itself (assets/song.mp3) — a plain audio
+   file never stalls or stops mid-song like an embed can. YouTube below is
+   only a backup, loaded if the file is missing. */
+const MP3_SRC = 'assets/song.mp3';
 const audio = document.getElementById('song');
-audio.src = 'song.mp3';
-audio.addEventListener('error', () => {
-  if (!audio.src.includes('soundhelix')) audio.src = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3';
-}, true);
+audio.src = MP3_SRC; audio.loop = true; audio.preload = 'auto';
+let useMp3 = false, ytLoadStarted = false;
+const ytProbeTimer = setTimeout(() => loadYT(), 2500);
+audio.addEventListener('loadedmetadata', () => {
+  useMp3 = true; clearTimeout(ytProbeTimer); fallbackStarted = true;
+  if ((audio.currentTime || 0) < START_AT) audio.currentTime = START_AT;
+  audio.play().catch(() => { audio.muted = true; audio.play().catch(()=>{}); });
+  setTimeout(setMusicUI, 600);
+});
+audio.addEventListener('error', () => { if (!useMp3) loadYT(); }, true);
 function startFallback(){
-  if (fallbackStarted || ytReady) return; fallbackStarted = true;
-  audio.currentTime = START_AT;
+  if (ytReady) return;
+  fallbackStarted = true;
+  if ((audio.currentTime || 0) < START_AT) audio.currentTime = START_AT;
+  audio.muted = false;
   audio.play().catch(()=>{});
 }
 
 function setMusicUI(){
   const audible = ytReady ? (!player.isMuted() && player.getPlayerState() === 1)
-                          : !audio.paused;
+                          : (!audio.paused && !audio.muted);
   const rolling = ytReady ? player.getPlayerState() === 1 : !audio.paused;
   musicBtn.classList.toggle('playing', rolling && !userPaused);
   musicBtn.title = userPaused ? 'Play music'
@@ -491,6 +502,7 @@ function unlockMusic(e){
     player.setVolume(80); player.unMute(); player.playVideo();
   } else if (fallbackStarted){
     if ((audio.currentTime || 0) < START_AT) audio.currentTime = START_AT;
+    audio.muted = false;
     audio.play().catch(()=>{});
   }
   setTimeout(() => {
@@ -522,11 +534,15 @@ musicBtn.addEventListener('click', (e) => {
   setTimeout(setMusicUI, 350);
 });
 
-/* YouTube IFrame API */
-const ytScript = document.createElement('script');
-ytScript.src = 'https://www.youtube.com/iframe_api';
-document.head.appendChild(ytScript);
-setTimeout(() => { if (!ytReady) startFallback(); }, 8000);  /* give YouTube 8s, else fallback */
+/* YouTube backup — loaded only if assets/song.mp3 is missing */
+function loadYT(){
+  if (ytLoadStarted || useMp3) return;
+  ytLoadStarted = true;
+  const ytScript = document.createElement('script');
+  ytScript.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(ytScript);
+  setTimeout(() => { if (!ytReady) startFallback(); }, 8000);  /* last resort */
+}
 
 window.onYouTubeIframeAPIReady = function(){
   player = new YT.Player('yt-player', {
@@ -575,7 +591,9 @@ setInterval(() => {
   else if (st === 0){ player.seekTo(START_AT, true); player.playVideo(); }
 }, 3000);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && ytReady && !userPaused) player.playVideo();
+  if (document.hidden || userPaused) return;
+  if (ytReady) player.playVideo();
+  else if (useMp3) audio.play().catch(()=>{});
 });
 
 /* ================= twinkling stars ================= */
@@ -583,16 +601,20 @@ const sc = document.getElementById('stars'), sx = sc.getContext('2d');
 let stars = [];
 function sizeStars(){
   sc.width = innerWidth; sc.height = innerHeight;
-  stars = Array.from({length:130},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.5+.3,p:Math.random()*6.28}));
+  stars = Array.from({length: innerWidth < 600 ? 60 : 110},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.5+.3,p:Math.random()*6.28}));
 }
 sizeStars(); addEventListener('resize', sizeStars);
+let lastStarDraw = 0;
 (function drawStars(t){
+  if (t - lastStarDraw > 42){   /* ~24fps is plenty for twinkling — much lighter on phones */
+    lastStarDraw = t;
   sx.clearRect(0,0,sc.width,sc.height);
   for(const s of stars){
     sx.globalAlpha = .3 + .5*Math.abs(Math.sin(t/1400 + s.p));
     sx.fillStyle = '#e9d8b4'; sx.beginPath(); sx.arc(s.x,s.y,s.r,0,6.29); sx.fill();
   }
   sx.globalAlpha = 1;
+  }
   requestAnimationFrame(drawStars);
 })(0);
 
@@ -624,7 +646,7 @@ function startAutoScroll(){
       const topDoc = typing.getBoundingClientRect().top + scrollY;
       const desired = topDoc + typing.offsetHeight - innerHeight * 0.55;
       const dy = desired - scrollY;
-      if (dy > 0) scrollTo({top: scrollY + Math.min(dy * 0.08 + dt * 40, dy), behavior: 'instant'});
+      if (dy > 0) scrollTo({top: scrollY + Math.min(dy * (1 - Math.exp(-dt * 7)) + dt * 35, dy), behavior: 'instant'});
     } else {
       scrollTo({top: scrollY + dt * 80, behavior: 'instant'});
     }
@@ -682,7 +704,7 @@ function typeEl(el){
     const full = el.dataset.full || el.textContent;
     el.textContent = ''; el.classList.add('typing');
     let i = 0;
-    const speed = full.length > 220 ? 34 : 55;    /* slow, handwriting pace */
+    const speed = full.length > 220 ? 22 : 38;    /* handwriting pace, not dragging */
     const timer = setInterval(() => {
       i++;
       el.textContent = full.slice(0, i);
