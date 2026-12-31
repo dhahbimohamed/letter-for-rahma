@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  NEW YEAR LETTER — OLD VAMPIRE / CLASSICAL GOTHIC LOVE THEME
+  ============================================================
+  1) TEXT:    Search this file for [ ... ] and replace with your words.
+  2) PHOTOS:  assets/rahma1.jpeg .. rahma4.jpeg (sepia-aged gilt frames, left/right of the letter)
+  3) SONG:    YouTube — Cigarettes After Sex "Apocalypse" (UnbnPsVZGJ4)
+              It starts playing from second 10 BEFORE the envelope is touched
+              (muted by browser rule — sound turns on at her first tap,
+               seamlessly, at 0:10+). To change: replace VIDEO_ID below.
+  ============================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Letter for Eternity — Happy New Year</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --ink:#2b1a12;            /* writing on parchment */
+    --blood:#8b1226; --blood-bright:#a31621; --wine:#4a0e18;
+    --gold:#c9a227; --gold-pale:#e8c97a; --gold-dark:#8a6d1c;
+    --parchment:#e9d8b4;
+    --night:#070308; --night2:#160812; --night3:#2b0a18;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Cormorant Garamond',serif;color:var(--ink);overflow-x:hidden;
+    background:
+      radial-gradient(900px 600px at 85% 8%,rgba(233,216,180,.13),transparent 55%),
+      radial-gradient(1100px 800px at 10% 108%,rgba(139,18,38,.28),transparent 60%),
+      linear-gradient(180deg,var(--night),var(--night2) 55%,var(--night3));
+    min-height:100vh;
+  }
+  body.locked{height:100vh;overflow:hidden}
+  ::selection{background:var(--blood);color:var(--gold-pale)}
+
+  /* ---------- night sky, moon, fog ---------- */
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .moon{
+    position:fixed;top:20px;right:min(54px,6vw);width:min(178px,27vw);height:auto;z-index:0;
+    pointer-events:none;filter:drop-shadow(0 0 34px rgba(233,216,180,.38));
+  }
+  .fog{
+    position:fixed;left:-20%;right:-20%;bottom:-60px;height:220px;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 30% 70%,rgba(220,210,200,.14),transparent 60%),radial-gradient(ellipse at 75% 60%,rgba(220,210,200,.11),transparent 60%);
+    filter:blur(6px);animation:drift 16s ease-in-out infinite alternate;
+  }
+  @keyframes drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+
+  /* ---------- real candle image (assets/candles.png) ---------- */
+  .candles-img{position:absolute;bottom:150px;width:min(220px,31vw);z-index:3;pointer-events:none;
+    filter:drop-shadow(0 12px 24px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(255,140,40,.25))}
+  .candles-img.left{left:min(44px,4vw)}
+  .candles-img.right{right:min(44px,4vw);transform:scaleX(-1)}
+  @media(max-width:560px){.candles-img{width:98px;bottom:30px}.candles-img.left{left:2px}.candles-img.right{right:2px}.moon{width:66px;top:10px}}
+
+  /* ============================================================
+     STAGE 1 — SEALED ENVELOPE (black, gold, blood-wax)
+     ============================================================ */
+  #intro{
+    position:relative;z-index:2;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:24px;padding:24px;text-align:center;
+    transition:opacity .9s ease, transform .9s ease;
+  }
+  #intro.gone{opacity:0;transform:translateY(-40px) scale(.97);pointer-events:none;position:absolute;inset:0}
+  #intro h1{
+    font-family:'Cormorant Garamond',serif;font-weight:500;font-style:italic;
+    font-size:clamp(34px,9vw,66px);letter-spacing:.01em;line-height:1.18;
+    color:#f0e3c2;text-shadow:0 4px 26px rgba(0,0,0,.85);
+  }
+  #intro h1 em{font-style:italic;color:#e0243c;-webkit-text-fill-color:#e0243c;font-weight:600}
+  .tap-hint{color:#d8c49a;font-family:'IM Fell English',serif;font-style:italic;font-size:clamp(19px,3vw,24px);animation:bob 1.9s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0);opacity:.65}50%{transform:translateY(6px);opacity:1}}
+
+  .scene{perspective:1300px;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+  .envelope{
+    --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    --scribble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='9'%3E%3Cpath d='M2 5 Q 8 1 14 5 T 26 5 T 38 5 T 46 5' fill='none' stroke='%237a5c33' stroke-width='1.4'/%3E%3C/svg%3E");
+    position:relative;width:min(410px,92vw);aspect-ratio:410/272;
+    transform-style:preserve-3d;will-change:transform;
+    transition:transform .3s ease-out;
+  }
+  /* back panel — burgundy silk lining with a faint damask dot pattern */
+  .env-back{
+    position:absolute;inset:0;z-index:0;border-radius:5px;border:1px solid #6d551f;
+    background:
+      radial-gradient(circle at 50% 0%,rgba(232,201,122,.20),transparent 55%),
+      radial-gradient(rgba(201,162,39,.16) 1.4px,transparent 1.5px),
+      radial-gradient(rgba(201,162,39,.10) 1.4px,transparent 1.5px),
+      linear-gradient(160deg,#57152a,#380d1c 55%,#24060f);
+    background-size:auto,22px 22px,22px 22px,auto;background-position:0 0,0 0,11px 11px,0 0;
+    box-shadow:inset 0 0 40px rgba(0,0,0,.65);
+  }
+  .env-back::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.16;border-radius:5px}
+  /* the letter inside — aged sheet, centre fold crease, old postmark */
+  .env-letter{
+    position:absolute;left:4.5%;right:4.5%;top:3.5%;bottom:5%;z-index:1;border-radius:2px;
+    background:
+      radial-gradient(280px 150px at 12% 8%,rgba(150,100,40,.16),transparent 60%),
+      radial-gradient(240px 160px at 90% 92%,rgba(150,100,40,.14),transparent 60%),
+      linear-gradient(90deg,transparent 49.7%,rgba(120,85,35,.28) 50%,transparent 50.3%),
+      linear-gradient(175deg,#f0e1bd,var(--parchment) 45%,#dec794);
+    box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 0 26px rgba(120,80,30,.22);
+    padding:20px 26px;color:var(--ink);
+    transition:transform 1.15s cubic-bezier(.2,.8,.25,1) .45s;
+  }
+  .env-letter::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.13;border-radius:2px;pointer-events:none}
+  .mini-dear{font-family:'IM Fell English',serif;font-style:italic;font-size:24px;color:var(--wine);margin-bottom:4px}
+  .mini-text{font-family:'IM Fell English',serif;font-style:italic;font-size:21px;color:#5b3a22;line-height:1.45}
+  .scribbles{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .scribbles i{display:block;height:9px;width:var(--w,80%);background-image:var(--scribble);background-repeat:repeat-x;background-size:48px 9px;opacity:.5}
+  .mini-stampmark{
+    position:absolute;top:14px;right:16px;width:58px;height:58px;border-radius:50%;
+    border:2px solid rgba(90,70,50,.45);transform:rotate(-11deg);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:'Cinzel Decorative',serif;font-size:9px;letter-spacing:1px;color:rgba(90,70,50,.6);line-height:1.5;
+  }
+  .mini-stampmark::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(90,70,50,.4)}
+  /* front pockets — three folded paper panels with different shading */
+  .env-pocket{position:absolute;inset:0;border-radius:5px}
+  .pocket-left,.pocket-right{z-index:3;filter:drop-shadow(2px 0 3px rgba(0,0,0,.4))}
+  .pocket-left{clip-path:polygon(0 0,0 100%,50% 56%);background:linear-gradient(115deg,#22121c,#180b12 60%,#2c1620)}
+  .pocket-right{clip-path:polygon(100% 0,100% 100%,50% 56%);background:linear-gradient(-115deg,#1c0f16,#140910 60%,#24131c)}
+  .pocket-bottom{z-index:4;clip-path:polygon(0 100%,100% 100%,50% 56%);filter:drop-shadow(0 -3px 4px rgba(0,0,0,.55));
+    background:linear-gradient(180deg,#33202c,#1e1017 55%,#12070c)}
+  .env-pocket::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.14}
+  .pocket-bottom::before{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;
+    background:radial-gradient(ellipse at 50% 115%,rgba(201,162,39,.14),transparent 65%)}
+  /* gold seam lines along the folds */
+  .seam{position:absolute;z-index:5;height:2px;pointer-events:none;
+    background:linear-gradient(90deg,rgba(201,162,39,.75),rgba(201,162,39,.35))}
+  .seam-l{left:1px;top:1px;width:57%;transform-origin:0 0;transform:rotate(37deg)}
+  .seam-r{right:1px;top:1px;width:57%;transform-origin:100% 0;transform:rotate(-37deg);background:linear-gradient(270deg,rgba(201,162,39,.75),rgba(201,162,39,.35))}
+  .seam-bl{left:1px;bottom:1px;width:57%;transform-origin:0 100%;transform:rotate(-37deg)}
+  .seam-br{right:1px;bottom:1px;width:57%;transform-origin:100% 100%;transform:rotate(37deg)}
+  /* flap — silk-lined triangle casting a real shadow, postage stamp on it */
+  .flap{
+    position:absolute;left:0;right:0;top:0;height:56%;z-index:6;
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top center;
+    transition:transform .85s cubic-bezier(.6,0,.3,1);
+    background:
+      radial-gradient(circle at 50% 0%,rgba(232,201,122,.22),transparent 50%),
+      radial-gradient(rgba(201,162,39,.15) 1.4px,transparent 1.5px),
+      linear-gradient(180deg,#6b1a32,#4a0e18 62%,#5e1224);
+    background-size:auto,20px 20px,auto;background-position:0 0,0 0,0 0;
+    filter:drop-shadow(0 12px 12px rgba(0,0,0,.55));
+  }
+  .flap::before{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.15}
+  .flap::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(35deg,transparent 49.75%,rgba(232,201,122,.55) 50%,transparent 50.25%),linear-gradient(-35deg,transparent 49.75%,rgba(232,201,122,.55) 50%,transparent 50.25%)}
+  .stamp{
+    position:absolute;top:13px;right:18px;width:46px;height:57px;transform:rotate(5deg);z-index:2;
+    background:#20242e;border:1px solid #8a6d1c;outline:2px dashed rgba(233,216,180,.85);outline-offset:-6px;
+    color:var(--gold-pale);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-family:'Cinzel Decorative',serif;box-shadow:0 3px 6px rgba(0,0,0,.5);
+  }
+  .stamp .moon-glyph{font-size:19px;line-height:1;color:#e9d8b4}
+  .stamp .stamp-num{font-size:13px;font-weight:700}
+  .stamp .stamp-word{font-size:7px;letter-spacing:2px}
+  /* embossed wax seal with drips */
+  .seal{
+    position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:7;
+    width:72px;height:72px;
+    border-radius:48% 52% 55% 45%/55% 48% 52% 45%;
+    background:radial-gradient(circle at 35% 28%,#d1273d,var(--blood-bright) 42%,#6d0a16 82%,#4d060f);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cinzel Decorative',serif;font-weight:700;font-size:32px;color:var(--gold-pale);
+    text-shadow:0 -1px 1px rgba(255,190,190,.45),0 2px 3px rgba(0,0,0,.75);
+    box-shadow:0 9px 20px rgba(0,0,0,.65),inset 0 -5px 9px rgba(0,0,0,.5),inset 0 3px 6px rgba(255,130,130,.4);
+    transition:transform .5s ease, opacity .4s ease;
+    animation:pulse 1.9s ease-in-out infinite;
+  }
+  .seal::before{content:"";position:absolute;inset:8px;border-radius:inherit;
+    border:1px solid rgba(40,2,8,.55);box-shadow:inset 0 1px 2px rgba(255,170,170,.35),0 1px 1px rgba(255,170,170,.22)}
+  .seal .drip{position:absolute;background:#7d0f1d;border-radius:50%;z-index:-1;box-shadow:inset 0 -2px 4px rgba(0,0,0,.5)}
+  .seal .d1{width:17px;height:28px;left:7px;bottom:-13px;transform:rotate(14deg)}
+  .seal .d2{width:13px;height:21px;right:5px;bottom:-9px;transform:rotate(-12deg)}
+  @keyframes pulse{0%,100%{scale:1}50%{scale:1.05}}
+  /* postmark stamp-print on the front pocket */
+  .postmark{
+    position:absolute;right:24px;bottom:20px;z-index:8;width:88px;height:88px;border-radius:50%;
+    border:2px solid rgba(160,145,115,.4);transform:rotate(-13deg);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:'Cinzel Decorative',serif;font-size:9px;letter-spacing:1px;color:rgba(190,170,130,.5);line-height:1.6;
+    pointer-events:none;
+  }
+  .postmark::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(160,145,115,.35)}
+  .env-ground{
+    width:78%;height:30px;margin:14px auto 0;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 68%);filter:blur(4px);
+    transition:opacity .8s ease,transform .8s ease;
+  }
+  .scene.open .flap{transform:rotateX(176deg)}
+  .scene.open .seal{transform:translate(-50%,-50%) scale(2.4) rotate(25deg);opacity:0}
+  .scene.open .env-ground{opacity:.35;transform:scaleX(.8)}
+
+  /* ---------- REAL envelope image, cut into flap + body so the flap opens ---------- */
+  .env-real{position:relative;width:min(490px,94vw);aspect-ratio:615/358;transform-style:preserve-3d;will-change:transform;transition:transform .3s ease-out}
+  .env-real .env-letter{left:1.5%;right:1.5%;top:3%;bottom:3%;height:auto;padding:16px 22px;z-index:2;transition:none}
+  .env-real .mini-dear{font-size:20px}
+  .env-real .mini-text{font-size:17px;line-height:1.4}
+  .env-real .scribbles i{height:8px}
+  .env-layer{position:absolute;inset:0;pointer-events:none}
+  .env-layer img{position:absolute;width:119.8%;max-width:none;height:auto;left:-9.9%;top:-78.5%}
+  .env-body-img{z-index:3;clip-path:polygon(0 0,0 100%,100% 100%,100% 0,50% 68%)}
+  .env-flap-img{z-index:4;clip-path:polygon(0 0,100% 0,50% 68%);transform-origin:top center;will-change:transform;
+    transition:transform .9s cubic-bezier(.55,.06,.35,1)}
+  .scene.open .env-flap-img{transform:rotateX(176deg)}
+  /* CAMERA move only: flap opens, then the camera pushes in toward the
+     letter inside the envelope. The paper itself never moves, scales or
+     changes layer. Then the full letter page appears. */
+  @keyframes cameraZoom{
+    0%{transform:scale(1)}
+    100%{transform:scale(1.75)}
+  }
+  .scene.open .env-real{animation:cameraZoom 1.1s cubic-bezier(.55,.06,.35,1) .45s both}
+
+  /* spinning vinyl (assets/vinyl.png) — spins while the song plays */
+  #vinyl{position:fixed;right:8px;bottom:8px;width:150px;height:150px;z-index:10;cursor:pointer;
+    filter:drop-shadow(0 12px 24px rgba(0,0,0,.65));
+    animation:spin 7s linear infinite;animation-play-state:paused}
+  #vinyl.playing{animation-play-state:running}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:560px){#vinyl{width:94px;height:94px;right:2px;bottom:2px}}
+
+  .ember{position:absolute;pointer-events:none;animation:floatUp linear forwards;z-index:1;text-shadow:0 0 8px currentColor}
+  @keyframes floatUp{to{transform:translateY(-108vh) rotate(50deg);opacity:0}}
+
+  /* ============================================================
+     STAGE 2 — THE LETTER (aged parchment, scrolls down)
+     ============================================================ */
+  #letter-wrap{position:relative;z-index:2;display:none;padding:56px 16px 130px;max-width:1240px;margin:0 auto}
+  #letter-wrap.show{display:block;animation:fadeIn 1.2s ease both}
+  @keyframes fadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+
+  .sheet{
+    max-width:640px;margin:0 auto;border-radius:4px;position:relative;
+    padding:clamp(34px,6vw,68px) clamp(26px,6.5vw,72px);
+    background:
+      radial-gradient(420px 260px at 8% 4%,rgba(150,100,40,.20),transparent 62%),
+      radial-gradient(380px 300px at 95% 22%,rgba(120,30,35,.12),transparent 60%),
+      radial-gradient(500px 340px at 50% 96%,rgba(150,100,40,.18),transparent 65%),
+      radial-gradient(180px 120px at 78% 62%,rgba(150,100,40,.10),transparent 60%),
+      linear-gradient(175deg,#efe0bc,var(--parchment) 40%,#e2cd9e 80%,#d9c08d);
+    box-shadow:0 4px 6px rgba(0,0,0,.35),0 30px 80px rgba(0,0,0,.75),inset 0 0 70px rgba(120,80,30,.28);
+    color:var(--ink);
+  }
+  .sheet::before{ /* double gilt frame inside the parchment */
+    content:"";position:absolute;inset:13px;border:1px solid rgba(122,92,20,.75);
+    outline:3px double rgba(122,92,20,.55);outline-offset:-7px;pointer-events:none;
+  }
+  .date{font-family:'IM Fell English',serif;font-style:italic;font-size:19px;color:#7a5c33;text-align:right}
+  .dear{
+    font-family:'Cinzel Decorative',serif;font-weight:700;
+    font-size:clamp(26px,5.2vw,38px);color:var(--wine);margin:14px 0 20px;line-height:1.35;
+  }
+  .typewrite{
+    font-family:'IM Fell English',serif;font-size:clamp(20px,3.2vw,24px);line-height:1.65;
+    color:var(--ink);min-height:1.65em;margin-bottom:22px;white-space:pre-line;cursor:pointer;
+  }
+  .typewrite::after{content:"▍";color:var(--blood-bright);opacity:0;margin-left:3px;font-size:.75em}
+  .typewrite.typing::after{opacity:1;animation:blink .7s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .typewrite.done::after{content:""}
+
+  .divider{text-align:center;color:var(--gold-dark);font-size:19px;letter-spacing:10px;margin:28px 0}
+
+  /* ornate gilt portrait frames going down the letter */
+  .polaroid{
+    width:min(370px,86%);margin:44px auto;position:relative;
+    padding:16px 16px 12px;border-radius:3px;
+    background:linear-gradient(150deg,#8a6d1c,#e8c97a 30%,#a8842a 52%,#f3df9f 72%,#8a6d1c);
+    box-shadow:0 22px 44px rgba(40,18,4,.55),inset 0 0 0 2px #5e4a12,inset 0 0 14px rgba(0,0,0,.35);
+    opacity:0;transform:translateY(50px) rotate(var(--tilt,-2deg));
+    transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.3,1);
+  }
+  .polaroid.in{opacity:1;transform:translateY(0) rotate(var(--tilt,-2deg))}
+  .polaroid:hover{transform:rotate(0deg) scale(1.03);z-index:3}
+  .polaroid::before{ /* centre ornament on the frame */
+    content:"†";position:absolute;top:-15px;left:50%;transform:translateX(-50%);z-index:2;
+    background:var(--wine);color:var(--gold-pale);font-size:17px;line-height:1;
+    padding:5px 16px;border-radius:999px;border:1px solid var(--gold);
+    box-shadow:0 4px 10px rgba(0,0,0,.45);
+  }
+  .polaroid::after{content:"";position:absolute;inset:7px;border:1px solid rgba(60,40,4,.85);pointer-events:none;z-index:2}
+  .polaroid img{
+    width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:1px;
+    background:#2a1a10;filter:sepia(.38) contrast(1.06) brightness(.93);
+    box-shadow:inset 0 0 30px rgba(0,0,0,.5);
+  }
+  .polaroid figcaption{
+    font-family:'IM Fell English',serif;font-style:italic;font-size:21px;text-align:center;
+    color:var(--gold-pale);background:linear-gradient(180deg,#1d0d14,#12060a);
+    margin-top:12px;padding:9px 8px 7px;border-radius:2px;border:1px solid rgba(201,162,39,.45);
+  }
+  .polaroid.small{width:min(285px,74%)}
+
+  /* photos sit OUTSIDE the letter — left and right of it on wide screens */
+  @media(min-width:1080px){
+    .polaroid{position:absolute;width:268px;margin:0;z-index:2}
+    .polaroid.ph1{left:4px;top:6%}
+    .polaroid.ph2{right:4px;top:32%}
+    .polaroid.ph3{left:4px;top:57%;width:240px}
+    .polaroid.ph4{right:4px;top:81%}
+  }
+  /* narrower screens: photos stack above/below the letter instead */
+  @media(max-width:1079px){
+    #letter-wrap.show{display:flex;flex-direction:column}
+    .sheet{order:2;width:100%}
+    .polaroid.ph1{order:1}
+    .polaroid.ph2,.polaroid.ph3,.polaroid.ph4{order:3}
+  }
+
+  .finale{text-align:center;margin-top:24px;position:relative}
+  .finale .big{
+    font-family:'Cinzel Decorative',serif;font-weight:900;
+    font-size:clamp(30px,6.6vw,52px);line-height:1.3;
+    background:linear-gradient(180deg,#c41e33,var(--blood) 55%,#4a0e18);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 6px rgba(74,14,24,.35));
+  }
+  .sign{font-family:'IM Fell English',serif;font-style:italic;font-size:clamp(24px,4.4vw,32px);color:var(--wine);margin-top:18px}
+  .wish-btn{
+    margin-top:30px;border:1px solid rgba(201,162,39,.85);cursor:pointer;color:#f0dfae;
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;
+    font-size:22px;letter-spacing:.03em;
+    padding:12px 40px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(87,21,42,.92),rgba(43,7,20,.96));
+    box-shadow:0 10px 24px rgba(43,7,20,.45),inset 0 1px 0 rgba(240,223,174,.35);
+    transition:transform .25s ease,box-shadow .25s ease;
+  }
+  .wish-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(43,7,20,.5),0 0 22px rgba(201,162,39,.35),inset 0 1px 0 rgba(240,223,174,.4)}
+  .scroll-hint{
+    text-align:center;color:#d8c49a;font-family:'IM Fell English',serif;font-style:italic;
+    font-size:23px;margin-bottom:34px;animation:bob 1.9s ease-in-out infinite;
+    text-shadow:0 2px 10px #000;
+  }
+
+  #fireworks{position:fixed;inset:0;z-index:3;pointer-events:none}
+
+  /* the vinyl record (assets/vinyl.png) IS the music button — see #vinyl above */
+</style>
+</head>
+<body class="locked">
+
+<canvas id="stars"></canvas>
+<img class="moon" src="assets/moon.png" alt="">
+<div class="fog"></div>
+<canvas id="fireworks"></canvas>
+
+<!-- hidden YouTube player + mp3 fallback if YouTube is blocked -->
+<div id="yt-wrap" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:12px;height:12px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden"><div id="yt-player"></div></div>
+<audio id="song" loop preload="auto"></audio>
+
+<!-- ============ STAGE 1 : SEALED ENVELOPE ============ -->
+<section id="intro">
+  <img class="candles-img left" src="assets/candles.png" alt="">
+  <img class="candles-img right" src="assets/candles.png" alt="">
+
+  <h1>For <em>Rahma</em>,<br>my eternal <em>love</em></h1>
+
+  <div class="scene" id="scene" title="Touch the seal to open">
+    <div class="env-real" id="envelope3d">
+      <div class="env-letter">
+        <div class="mini-stampmark">31<br>DEC</div>
+        <p class="mini-dear">My beloved,</p>
+        <p class="mini-text">Happy New Year —<br>for all eternity.</p>
+        <div class="scribbles">
+          <i style="--w:84%"></i><i style="--w:66%"></i><i style="--w:76%"></i><i style="--w:48%"></i>
+        </div>
+      </div>
+      <div class="env-layer env-body-img"><img src="assets/envelope.png" alt="A sealed letter for you"></div>
+      <div class="env-layer env-flap-img"><img src="assets/envelope.png" alt=""></div>
+    </div>
+    <div class="env-ground"></div>
+  </div>
+
+</section>
+
+<!-- ============ STAGE 2 : LETTER ============ -->
+<main id="letter-wrap">
+  <figure class="polaroid ph1" style="--tilt:-2.5deg">
+    <img src="assets/rahma1.jpeg" alt="Rahma">
+    <figcaption>your beautiful little cheeks</figcaption>
+  </figure>
+
+  <article class="sheet">
+    <p class="date typewrite">31 December 2026</p>
+    <h2 class="dear typewrite">My dearest Rahma,</h2>
+
+    <p class="typewrite">I don't really know how to describe the feelings you made me feel over the past month. You honestly taught me that it's not about how much time you spend with someone, but about the person you spend that time with.</p>
+
+    <p class="typewrite">Since you came into my life, I started noticing the little details of life. Everything suddenly feels more colorful. You brought back the taste of living, gave me a reason to smile, and made me feel like I have a new purpose in life. And that purpose is you.</p>
+
+    <p class="typewrite">You came into my life at the end of the year, and somehow, you made it the sweetest ending. But for the first time, I feel like I'm about to start the new year with the most beautiful beginning I could ever wish for.</p>
+
+    <p class="typewrite">May God always keep you by my side and protect your beautiful little cheeks. I genuinely fell in love with your personality, and then I found myself falling in love with every little part of you.</p>
+
+    <p class="typewrite">I know this letter might not be enough to express everything I feel, but I hope you can feel at least a little of it through these words.</p>
+
+    <div class="divider">— † —</div>
+
+    <p class="typewrite">I hope that next year, we get to buy mlawi and shawarma, sit together, and enjoy them like two happy kids. And hopefully, in the years to come, we'll have a home of our own, sharing all the little moments of life together.</p>
+
+    <p class="typewrite">I also hope that together, we can bring happiness to the little boy inside me who has always known nothing but work, and to the little girl inside you who has been through things no one should ever have to experience.</p>
+
+    <p class="typewrite">I want us to give each other the happiness we may have missed in the past. I want us to laugh, play, make silly memories, and enjoy the little things in life.</p>
+
+    <p class="typewrite">I want us to be each other's safe place, to support each other through the hard days, and to always remind each other that we are not alone.</p>
+
+    <p class="typewrite">No matter what life brings, I hope we will always be there for each other, holding each other up and choosing each other every day.</p>
+
+    <p class="typewrite">Thank you for coming into my life.</p>
+
+    <div class="divider">— † —</div>
+
+    <div class="finale">
+      <p class="big typewrite">Happy New Year,<br>my love —<br>for all eternity.</p>
+      <p class="sign typewrite">forever yours, Mohamed</p>
+      <button class="wish-btn" id="wishBtn" type="button">Make a wish</button>
+    </div>
+  </article>
+
+  <figure class="polaroid ph2" style="--tilt:2deg">
+    <img src="assets/rahma2.jpeg" alt="Rahma">
+    <figcaption>you brought back my smile</figcaption>
+  </figure>
+
+  <figure class="polaroid ph3" style="--tilt:-1.5deg">
+    <img src="assets/rahma3.jpeg" alt="Rahma, little">
+    <figcaption>the little girl you were</figcaption>
+  </figure>
+
+  <figure class="polaroid ph4" style="--tilt:1.8deg">
+    <img src="assets/rahma4.jpeg" alt="Rahma">
+    <figcaption>silly little memories, together</figcaption>
+  </figure>
+</main>
+
+<img id="vinyl" src="assets/vinyl.png" alt="Play music" title="Apocalypse — tap for sound">
+
+<script>
+/* ================= music — Cigarettes After Sex "Apocalypse" =================
+   Starts from second 10 and plays (muted) BEFORE the envelope is touched.
+   Why muted at first? Every browser blocks sound before the visitor has
+   tapped/clicked anything. So: the video is already rolling at 0:10 behind
+   the scenes, and her FIRST tap anywhere (envelope included) turns the
+   sound on seamlessly — no restart, the song is already at 10s+.       */
+const VIDEO_ID = 'UnbnPsVZGJ4';   /* ← change song here if ever needed */
+const START_AT = 10;              /* seconds */
+const musicBtn = document.getElementById('vinyl');   /* the record itself is the music button */
+let player = null, ytReady = false, userPaused = false, fallbackStarted = false, unlocked = false;
+
+/* mp3 fallback, only used if YouTube cannot load */
+const audio = document.getElementById('song');
+audio.src = 'song.mp3';
+audio.addEventListener('error', () => {
+  if (!audio.src.includes('soundhelix')) audio.src = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3';
+}, true);
+function startFallback(){
+  if (fallbackStarted || ytReady) return; fallbackStarted = true;
+  audio.currentTime = START_AT;
+  audio.play().catch(()=>{});
+}
+
+function setMusicUI(){
+  const audible = ytReady ? (!player.isMuted() && player.getPlayerState() === 1)
+                          : !audio.paused;
+  const rolling = ytReady ? player.getPlayerState() === 1 : !audio.paused;
+  musicBtn.classList.toggle('playing', rolling && !userPaused);
+  musicBtn.title = userPaused ? 'Play music'
+    : audible ? 'Apocalypse — playing'
+    : 'Apocalypse — tap for sound';
+}
+/* turn the sound on (first tap anywhere / envelope) without restarting */
+function unlockMusic(e){
+  if (e && e.target === musicBtn) return;   /* taps on the record are handled by its own click toggle */
+  if (userPaused) return;
+  if (ytReady && !player.isMuted() && player.getPlayerState() === 1){ unlocked = true; return; }
+  if (ytReady){
+    if ((player.getCurrentTime() || 0) < START_AT) player.seekTo(START_AT, true);
+    player.setVolume(80); player.unMute(); player.playVideo();
+  } else if (fallbackStarted){
+    if ((audio.currentTime || 0) < START_AT) audio.currentTime = START_AT;
+    audio.play().catch(()=>{});
+  }
+  setTimeout(() => {
+    if (ytReady && !player.isMuted() && player.getPlayerState() === 1) unlocked = true;
+    setMusicUI();
+  }, 400);
+}
+function playSong(){ unlockMusic(); }   /* called when the envelope is tapped */
+
+['pointerdown','touchstart','keydown'].forEach(ev =>
+  addEventListener(ev, unlockMusic, {passive:true}));
+/* also try on mouse-move (works in some browsers, harmless in others) */
+let lastMoveTry = 0, moveTries = 0;
+addEventListener('pointermove', () => {
+  const n = Date.now();
+  if (moveTries < 3 && n - lastMoveTry > 2500){ lastMoveTry = n; moveTries++; unlockMusic(); }
+}, {passive:true});
+
+musicBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (ytReady){
+    const isAudible = !player.isMuted() && player.getPlayerState() === 1;
+    if (isAudible && !userPaused){ userPaused = true; player.pauseVideo(); }
+    else { userPaused = false; unlockMusic(); }
+  } else {
+    if (!audio.paused){ userPaused = true; audio.pause(); }
+    else { userPaused = false; startFallback(); }
+  }
+  setTimeout(setMusicUI, 350);
+});
+
+/* YouTube IFrame API */
+const ytScript = document.createElement('script');
+ytScript.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(ytScript);
+setTimeout(() => { if (!ytReady) startFallback(); }, 8000);  /* give YouTube 8s, else fallback */
+
+window.onYouTubeIframeAPIReady = function(){
+  player = new YT.Player('yt-player', {
+    videoId: VIDEO_ID,
+    playerVars: {
+      autoplay: 1, start: START_AT, loop: 1, playlist: VIDEO_ID,
+      controls: 0, modestbranding: 1, rel: 0, playsinline: 1, enablejsapi: 1
+    },
+    events: {
+      onReady: () => {
+        ytReady = true;
+        player.seekTo(START_AT, true);
+        /* ask for SOUND right away, on page entry — browsers with enough
+           media history / lenient autoplay let it through; stricter ones
+           keep it rolling muted (autoplay=1) until the first interaction */
+        try { player.setVolume(80); player.unMute(); } catch(e){}
+        player.playVideo();
+        if (!player.isMuted()) unlocked = true;
+        setTimeout(setMusicUI, 800);
+      },
+      onStateChange: (e) => {
+        if (e.data === YT.PlayerState.PLAYING){
+          if ((player.getCurrentTime() || 0) < START_AT) player.seekTo(START_AT, true);
+          if (!player.isMuted()) unlocked = true;
+        } else if (e.data === YT.PlayerState.PAUSED && !userPaused && !unlocked){
+          /* browser blocked unmuted playback -> keep the song rolling
+             muted from 0:10 so it is already playing before any tap */
+          player.mute(); player.playVideo();
+        }
+        setMusicUI();
+      },
+      onError: () => startFallback()
+    }
+  });
+};
+
+/* ================= twinkling stars ================= */
+const sc = document.getElementById('stars'), sx = sc.getContext('2d');
+let stars = [];
+function sizeStars(){
+  sc.width = innerWidth; sc.height = innerHeight;
+  stars = Array.from({length:130},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.5+.3,p:Math.random()*6.28}));
+}
+sizeStars(); addEventListener('resize', sizeStars);
+(function drawStars(t){
+  sx.clearRect(0,0,sc.width,sc.height);
+  for(const s of stars){
+    sx.globalAlpha = .3 + .5*Math.abs(Math.sin(t/1400 + s.p));
+    sx.fillStyle = '#e9d8b4'; sx.beginPath(); sx.arc(s.x,s.y,s.r,0,6.29); sx.fill();
+  }
+  sx.globalAlpha = 1;
+  requestAnimationFrame(drawStars);
+})(0);
+
+/* ================= auto-scroll that FOLLOWS the writing =================
+   One continuous flow from the top: between paragraphs it drifts down
+   gently; while a paragraph is writing itself, the page scrolls WITH the
+   writing, keeping the current line in view. Stops the moment she
+   scrolls / touches / taps / presses a key.                        */
+let autoScroll = false, autoRAF = null;
+function stopAutoScroll(){
+  autoScroll = false;
+  if (autoRAF) cancelAnimationFrame(autoRAF);
+  autoRAF = null;
+}
+['wheel','touchstart','pointerdown','keydown'].forEach(ev =>
+  addEventListener(ev, stopAutoScroll, {passive:true}));
+function startAutoScroll(){
+  if (autoScroll) return;
+  autoScroll = true;
+  let last = performance.now();
+  const step = (now) => {
+    if (!autoScroll) return;
+    const dt = Math.min((now - last) / 1000, .1); last = now;
+    const doc = document.documentElement;
+    if (innerHeight + scrollY >= doc.scrollHeight - 4){ stopAutoScroll(); return; }
+    const typing = document.querySelector('.typewrite.typing');
+    if (typing){
+      /* keep the line being written at ~55% of the screen height */
+      const topDoc = typing.getBoundingClientRect().top + scrollY;
+      const desired = topDoc + typing.offsetHeight - innerHeight * 0.55;
+      const dy = desired - scrollY;
+      if (dy > 0) scrollTo({top: scrollY + Math.min(dy * 0.08 + dt * 40, dy), behavior: 'instant'});
+    } else {
+      scrollTo({top: scrollY + dt * 80, behavior: 'instant'});
+    }
+    autoRAF = requestAnimationFrame(step);
+  };
+  autoRAF = requestAnimationFrame(step);
+}
+
+/* ================= open the envelope ================= */
+const scene = document.getElementById('scene');
+const env3d = document.getElementById('envelope3d');
+let opened = false;
+
+/* the envelope tilts in 3D toward the cursor, like holding it in your hand */
+scene.addEventListener('pointermove', (e) => {
+  if (opened) return;
+  const r = scene.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width - .5;
+  const py = (e.clientY - r.top) / r.height - .5;
+  env3d.style.transform = `rotateY(${px * 16}deg) rotateX(${-py * 11}deg) translateY(-3px)`;
+});
+scene.addEventListener('pointerleave', () => {
+  if (!opened) env3d.style.transform = '';
+});
+
+scene.addEventListener('click', () => {
+  if (opened) return; opened = true;
+  /* snap the tilt flat instantly, so it doesn't fight the flap opening */
+  env3d.style.transition = 'transform 0s';
+  env3d.style.transform = 'rotateY(0deg) rotateX(0deg)';
+  void env3d.offsetWidth;
+  env3d.style.transition = '';
+  scene.classList.add('open');
+  playSong();                                   /* ♪ sound on, already at 0:10+ */
+  setTimeout(() => {
+    document.getElementById('intro').classList.add('gone');
+    document.body.classList.remove('locked');
+    const wrap = document.getElementById('letter-wrap');
+    wrap.classList.add('show');
+    musicBtn.classList.add('show');
+    window.scrollTo(0,0);
+    observeLetter();
+    startAutoScroll();
+  }, 1700);                                     /* flap opens, camera push-ins, then the letter appears */
+});
+
+/* ================= typewriter-as-handwriting — ONE AT A TIME =================
+   Paragraphs queue up and write strictly one-by-one in reading order.
+   A paragraph only starts when (1) the previous one has completely
+   finished AND (2) it has scrolled into view. Tap the writing
+   paragraph to finish it instantly.                                  */
+function typeEl(el){
+  return new Promise(resolve => {
+    if (el.dataset.done) return resolve();
+    const full = el.dataset.full || el.textContent;
+    el.textContent = ''; el.classList.add('typing');
+    let i = 0;
+    const speed = full.length > 220 ? 34 : 55;    /* slow, handwriting pace */
+    const timer = setInterval(() => {
+      i++;
+      el.textContent = full.slice(0, i);
+      if (i >= full.length) finish();
+    }, speed);
+    function finish(){
+      el.dataset.done = 1;
+      clearInterval(timer);
+      el.textContent = full;
+      el.classList.remove('typing'); el.classList.add('done');
+      resolve();
+    }
+    el.addEventListener('click', finish, {once:true});
+  });
+}
+
+/* sequential queue */
+const typeQueue = [];
+let queueRunning = false;
+function waitUntilVisible(el){
+  return new Promise(resolve => {
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0) return resolve('passed');            /* already scrolled past */
+      if (r.top < innerHeight * 0.88) return resolve('visible');
+      requestAnimationFrame(check);
+    };
+    check();
+  });
+}
+async function pumpQueue(){
+  if (queueRunning) return;
+  queueRunning = true;
+  while (typeQueue.length){
+    const el = typeQueue[0];
+    const state = await waitUntilVisible(el);
+    typeQueue.shift();
+    if (state === 'passed'){ el.textContent = el.dataset.full || el.textContent; el.dataset.done = 1; el.classList.add('done'); continue; }
+    await typeEl(el);                                        /* fully finished before the next starts */
+  }
+  queueRunning = false;
+}
+function enqueueType(el){
+  if (el.dataset.done || el.dataset.queued) return;
+  el.dataset.queued = 1;
+  const all = [...document.querySelectorAll('.typewrite')];  /* keep queue in document order */
+  const idx = typeQueue.findIndex(q => all.indexOf(q) > all.indexOf(el));
+  if (idx === -1) typeQueue.push(el); else typeQueue.splice(idx, 0, el);
+  pumpQueue();
+}
+const typeObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting){ enqueueType(e.target); typeObserver.unobserve(e.target); } });
+}, {threshold:.35});
+
+const photoObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); photoObserver.unobserve(e.target); } });
+}, {threshold:.3});
+
+function observeLetter(){
+  document.querySelectorAll('.typewrite').forEach(el => {
+    if (!el.dataset.full) el.dataset.full = el.textContent;
+    el.textContent = '';                       /* nothing is visible before its writing animation */
+    typeObserver.observe(el);
+  });
+  document.querySelectorAll('.polaroid').forEach(el => photoObserver.observe(el));
+}
+
+/* ================= candle-spark fireworks finale ================= */
+const fc = document.getElementById('fireworks'), fx = fc.getContext('2d');
+fc.width = innerWidth; fc.height = innerHeight;
+addEventListener('resize', ()=>{ fc.width = innerWidth; fc.height = innerHeight; });
+let rockets = [], sparks = [], fireworksOn = false;
+const COLORS = ['#c9a227','#a31621','#e8c97a','#ff9e5d','#e75480','#c41e33'];
+function launch(x){
+  rockets.push({x:x ?? Math.random()*fc.width, y:fc.height, vy:-(9+Math.random()*4), target:120+Math.random()*fc.height*.35, hue:COLORS[Math.random()*COLORS.length|0]});
+}
+function burst(r){
+  for(let i=0;i<70;i++){
+    const a = Math.random()*6.283, v = 1+Math.random()*5;
+    sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:r.hue});
+  }
+}
+function drawFireworks(){
+  if (!fireworksOn && !rockets.length && !sparks.length){ requestAnimationFrame(drawFireworks); return; }
+  fx.clearRect(0,0,fc.width,fc.height);
+  rockets = rockets.filter(r => {
+    r.y += r.vy; fx.fillStyle = r.hue; fx.beginPath(); fx.arc(r.x,r.y,3,0,6.29); fx.fill();
+    if (r.y <= r.target){ burst(r); return false; } return true;
+  });
+  sparks = sparks.filter(s => {
+    s.x += s.vx; s.y += s.vy; s.vy += .045; s.vx *= .99; s.life -= .012;
+    fx.globalAlpha = Math.max(s.life,0); fx.fillStyle = s.c;
+    fx.beginPath(); fx.arc(s.x,s.y,2.2,0,6.29); fx.fill(); fx.globalAlpha = 1;
+    return s.life > 0;
+  });
+  requestAnimationFrame(drawFireworks);
+}
+requestAnimationFrame(drawFireworks);
+
+/* auto-fireworks when the finale is on screen */
+new IntersectionObserver((es,obs) => {
+  es.forEach(e => {
+    if (e.isIntersecting){
+      fireworksOn = true;
+      launch(); setTimeout(launch,350); setTimeout(launch,700); setTimeout(launch,1100);
+      obs.disconnect();
+    }
+  });
+},{threshold:.4}).observe(document.querySelector('.finale'));
+
+/* "Make a wish" button = more candle-sparks */
+document.getElementById('wishBtn').addEventListener('click', () => {
+  fireworksOn = true;
+  for(let i=0;i<5;i++) setTimeout(()=>launch(), i*220);
+});
+</script>
+</body>
+</html>
