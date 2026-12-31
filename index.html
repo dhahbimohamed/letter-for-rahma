@@ -291,9 +291,8 @@
   }
   .polaroid::after{content:"";position:absolute;inset:7px;border:1px solid rgba(60,40,4,.85);pointer-events:none;z-index:2}
   .polaroid img{
-    width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:1px;
-    background:#2a1a10;filter:sepia(.38) contrast(1.06) brightness(.93);
-    box-shadow:inset 0 0 30px rgba(0,0,0,.5);
+    width:100%;height:auto;max-height:400px;object-fit:contain;display:block;border-radius:1px;
+    background:#17100c;filter:sepia(.38) contrast(1.06) brightness(.93);
   }
   .polaroid figcaption{
     font-family:'IM Fell English',serif;font-style:italic;font-size:21px;text-align:center;
@@ -314,6 +313,9 @@
   @media(max-width:1079px){
     #letter-wrap.show{display:flex;flex-direction:column}
     .sheet{order:2;width:100%}
+    .polaroid{width:min(248px,72vw);margin:28px auto}
+    .polaroid img{max-height:300px}
+    .polaroid.small{width:min(248px,72vw)}
     .polaroid.ph1{order:1}
     .polaroid.ph2,.polaroid.ph3,.polaroid.ph4{order:3}
   }
@@ -356,7 +358,7 @@
 <canvas id="fireworks"></canvas>
 
 <!-- hidden YouTube player + mp3 fallback if YouTube is blocked -->
-<div id="yt-wrap" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:12px;height:12px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden"><div id="yt-player"></div></div>
+<div id="yt-wrap" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:200px;height:120px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden"><div id="yt-player"></div></div>
 <audio id="song" loop preload="auto"></audio>
 
 <!-- ============ STAGE 1 : SEALED ENVELOPE ============ -->
@@ -549,10 +551,13 @@ window.onYouTubeIframeAPIReady = function(){
         if (e.data === YT.PlayerState.PLAYING){
           if ((player.getCurrentTime() || 0) < START_AT) player.seekTo(START_AT, true);
           if (!player.isMuted()) unlocked = true;
-        } else if (e.data === YT.PlayerState.PAUSED && !userPaused && !unlocked){
-          /* browser blocked unmuted playback -> keep the song rolling
-             muted from 0:10 so it is already playing before any tap */
-          player.mute(); player.playVideo();
+        } else if (e.data === YT.PlayerState.PAUSED && !userPaused){
+          /* never let the song die mid-letter: if the browser pauses it,
+             resume immediately (muted before unlock, with sound after) */
+          if (unlocked){ player.setVolume(80); player.unMute(); } else player.mute();
+          player.playVideo();
+        } else if (e.data === YT.PlayerState.ENDED && !userPaused){
+          player.seekTo(START_AT, true); player.playVideo();   /* loop manually from 0:10 */
         }
         setMusicUI();
       },
@@ -560,6 +565,18 @@ window.onYouTubeIframeAPIReady = function(){
     }
   });
 };
+
+/* safety net: if anything pauses the song mid-letter (browser throttling,
+   buffering, loop end), resume it — unless she herself pressed pause */
+setInterval(() => {
+  if (!ytReady || userPaused) return;
+  const st = player.getPlayerState();
+  if (st === 2) player.playVideo();
+  else if (st === 0){ player.seekTo(START_AT, true); player.playVideo(); }
+}, 3000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && ytReady && !userPaused) player.playVideo();
+});
 
 /* ================= twinkling stars ================= */
 const sc = document.getElementById('stars'), sx = sc.getContext('2d');
