@@ -263,9 +263,9 @@
   }
   .typewrite{
     font-family:'IM Fell English',serif;font-size:clamp(20px,3.2vw,24px);line-height:1.65;
-    color:var(--ink);min-height:1.65em;margin-bottom:22px;white-space:pre-line;cursor:pointer;
+    color:var(--ink);min-height:1.65em;margin-bottom:22px;white-space:pre-line;cursor:pointer;overflow-wrap:break-word;
   }
-  .typewrite::after{content:"▍";color:var(--blood-bright);opacity:0;margin-left:3px;font-size:.75em}
+  .typewrite::after{content:"";display:inline-block;width:3px;height:.9em;background:var(--blood-bright);border-radius:2px;margin-left:4px;vertical-align:-.15em;opacity:0}
   .typewrite.typing::after{opacity:1;animation:blink .7s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
   .typewrite.done::after{content:""}
@@ -646,7 +646,7 @@ function startAutoScroll(){
       const topDoc = typing.getBoundingClientRect().top + scrollY;
       const desired = topDoc + typing.offsetHeight - innerHeight * 0.55;
       const dy = desired - scrollY;
-      if (dy > 0) scrollTo({top: scrollY + Math.min(dy * (1 - Math.exp(-dt * 7)) + dt * 35, dy), behavior: 'instant'});
+      if (dy > 2) scrollTo({top: scrollY + Math.min(dy * (1 - Math.exp(-dt * 5)) + dt * 30, dy, dt * 170), behavior: 'instant'});
     } else {
       scrollTo({top: scrollY + dt * 80, behavior: 'instant'});
     }
@@ -703,16 +703,19 @@ function typeEl(el){
     if (el.dataset.done) return resolve();
     const full = el.dataset.full || el.textContent;
     el.textContent = ''; el.classList.add('typing');
-    let i = 0;
-    const speed = full.length > 220 ? 22 : 38;    /* handwriting pace, not dragging */
-    const timer = setInterval(() => {
-      i++;
-      el.textContent = full.slice(0, i);
-      if (i >= full.length) finish();
-    }, speed);
+    const cps = full.length > 220 ? 46 : 30;      /* characters per second, time-based = perfectly even pace */
+    let raf = null, startTs = null, shown = 0;
+    function tick(ts){
+      if (startTs === null) startTs = ts;
+      const target = Math.min(full.length, Math.floor((ts - startTs) / 1000 * cps));
+      if (target > shown){ shown = target; el.textContent = full.slice(0, shown); }
+      if (shown >= full.length){ finish(); return; }
+      raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
     function finish(){
       el.dataset.done = 1;
-      clearInterval(timer);
+      if (raf) cancelAnimationFrame(raf);
       el.textContent = full;
       el.classList.remove('typing'); el.classList.add('done');
       resolve();
@@ -766,6 +769,8 @@ const photoObserver = new IntersectionObserver(entries => {
 function observeLetter(){
   document.querySelectorAll('.typewrite').forEach(el => {
     if (!el.dataset.full) el.dataset.full = el.textContent;
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || 34;
+    el.style.minHeight = (el.offsetHeight + lh) + 'px';   /* reserve the FULL paragraph height upfront: zero layout jump while writing */
     el.textContent = '';                       /* nothing is visible before its writing animation */
     typeObserver.observe(el);
   });
